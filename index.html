@@ -8,6 +8,7 @@
 <meta property="og:title" content="賃貸・初期費用ぼったくりチェッカー">
 <meta property="og:description" content="その見積もり、数万〜十数万円高くない？削れる項目と交渉文面を30秒でチェック。">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#0f766e">
 <style>
   :root {
     --bg: #f4f6f4;
@@ -17,6 +18,7 @@
     --muted: #5a655e;
     --line: #dbe1dc;
     --accent: #0f766e;
+    --accent-ink: #ffffff;
     --save: #059669;
     --save-bg: #d1fae5;
     --warn: #b45309;
@@ -34,6 +36,7 @@
       --muted: #95a199;
       --line: #28312b;
       --accent: #2dd4bf;
+      --accent-ink: #06231f;
       --save: #34d399;
       --save-bg: rgba(52, 211, 153, 0.16);
       --warn: #fbbf24;
@@ -44,37 +47,132 @@
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     line-height: 1.5;
-    padding-bottom: 40px;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
+  button, input, textarea { font-family: inherit; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 16px 24px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 14px 14px 24px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand-mark {
-    width: 40px; height: 40px; border-radius: 12px;
+    width: 38px; height: 38px; border-radius: 12px;
     background: linear-gradient(135deg, #0f766e, #059669);
     color: #fff; display: grid; place-items: center; flex-shrink: 0;
   }
-  h1 { font-size: 18px; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: 16.5px; margin: 0; letter-spacing: -0.02em; line-height: 1.3; }
   .sub { font-size: 12px; color: var(--muted); margin: 0; }
-  .grid { display: grid; gap: 14px; }
-  @media (min-width: 760px) { .grid-2 { grid-template-columns: 1.15fr 0.85fr; align-items: start; } }
+
+  /* ---- 進捗バー（STEP 1 → 2 → 3） ---- */
+  .progress {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: stretch; gap: 4px;
+    background: var(--bg); padding: 8px 0 10px; margin: 0 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .p-step {
+    flex: 1 1 0; min-width: 0; min-height: 58px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+    padding: 6px 4px; cursor: pointer; color: var(--muted); font-family: inherit;
+  }
+  .p-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); color: var(--muted);
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; line-height: 1;
+  }
+  .p-label { font-size: 11px; font-weight: 800; line-height: 1.25; text-align: center; }
+  #allToggleBtn { white-space: nowrap; flex-shrink: 0; font-size: 12.5px; padding: 8px 10px; }
+  .p-step.active { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .p-step.active .p-num { background: var(--accent); color: var(--accent-ink); }
+  .p-step.done .p-num { background: var(--save-bg); color: var(--save); }
+  .p-arrow { color: var(--muted); font-size: 13px; align-self: center; flex-shrink: 0; }
+  @media (min-width: 560px) { .p-label { font-size: 12.5px; } }
+
+  /* ---- レイアウト ---- */
+  .step-panel { display: grid; gap: 14px; scroll-margin-top: 86px; }
+  .step-head { margin: 2px 2px 0; }
+  .step-kicker { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+  .step-h { font-size: 20px; margin: 2px 0 0; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
   .card {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+    min-width: 0;
   }
+  .section-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.4; }
+
+  /* ---- ボタン ---- */
+  .btn-primary {
+    border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800;
+    font-size: 14px; padding: 12px 16px; border-radius: 12px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 46px; line-height: 1.35; text-align: center;
+    transition: transform .08s ease, filter .15s ease;
+  }
+  .btn-primary:active { transform: scale(.985); filter: brightness(.95); }
+  .btn-xl { width: 100%; font-size: 16px; padding: 14px 16px; min-height: 54px; }
+  .btn-ghost {
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-weight: 700; font-size: 13px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; line-height: 1.35; text-align: center;
+  }
+  .btn-ghost:active { background: var(--surface-2); }
+
+  /* ---- STEP 1 ---- */
+  .intro { background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%); color: #fff; border: 0; padding: 20px 18px; }
+  .intro-kicker { font-size: 12px; font-weight: 800; margin: 0; opacity: 0.92; letter-spacing: 0.02em; }
+  .intro-title { font-size: 20px; line-height: 1.45; margin: 6px 0 8px; font-weight: 800; letter-spacing: -0.01em; }
+  @media (min-width: 560px) { .intro-title { font-size: 24px; } }
+  .intro-em { color: #a7f3d0; }
+  .intro-sub { font-size: 13px; margin: 0; opacity: 0.96; line-height: 1.65; }
+
+  .howto { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .howto-step {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .howto-num {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+    font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; line-height: 1;
+  }
+  .howto-icon { font-size: 20px; flex-shrink: 0; width: 26px; text-align: center; line-height: 1; }
+  .howto-text { font-size: 13px; line-height: 1.45; min-width: 0; }
+  .howto-text small { color: var(--muted); font-size: 11.5px; }
+
+  .paste-box {
+    width: 100%; min-height: 120px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--ink); border-radius: 12px;
+    padding: 12px; font-size: 16px; resize: vertical;
+  }
+  .paste-box:focus, .msg-box:focus, .add-box input:focus, .input-yen:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .paste-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .photo-row .sub { font-size: 11.5px; }
+  .photo-preview { margin-top: 10px; border-radius: 10px; max-width: 100%; max-height: 240px; object-fit: contain; border: 1px solid var(--line); display: none; }
+
+  .or { text-align: center; color: var(--muted); font-size: 12px; font-weight: 700; margin: 12px 0; }
+  .rent-only { display: grid; gap: 8px; }
+  .rent-only-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+  }
+  .rent-only-label { font-size: 13px; font-weight: 700; }
+
+  /* ---- STEP 2 ヒーロー ---- */
   .hero { background: linear-gradient(135deg, #0f766e 0%, #064e3b 100%); color: #fff; border: 0; }
   .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .hero-label { font-size: 12px; opacity: 0.88; font-weight: 600; }
-  .hero-amount { font-size: 36px; font-weight: 800; margin: 2px 0 8px; letter-spacing: -0.02em; }
+  .hero-label { font-size: 12px; opacity: 0.9; font-weight: 700; }
+  .hero-amount { font-size: 36px; font-weight: 800; margin: 2px 0 8px; letter-spacing: -0.02em; line-height: 1.15; }
   .rank-pill {
-    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32);
     padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
   }
   .bar-track {
@@ -83,100 +181,115 @@
   }
   .bar-save { background: #34d399; height: 100%; transition: width .25s ease; }
   .bar-keep { background: rgba(255,255,255,0.55); height: 100%; transition: width .25s ease; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12px; opacity: 0.94; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; opacity: 0.95; }
 
-  .paste-box {
-    width: 100%; min-height: 82px; border: 1px solid var(--line);
-    background: var(--surface-2); color: var(--ink); border-radius: 10px;
-    padding: 10px; font-size: 12.5px; font-family: inherit; resize: vertical;
-  }
-  .paste-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
-  .photo-preview { margin-top: 10px; border-radius: 10px; max-width: 100%; max-height: 220px; object-fit: contain; border: 1px solid var(--line); display: none; }
-
+  /* ---- STEP 2 明細 ---- */
   .rent-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
   }
-  .rent-bar label { font-size: 13px; font-weight: 700; }
+  .rent-bar label { font-size: 13.5px; font-weight: 800; }
   .input-yen {
     display: inline-flex; align-items: center; background: var(--surface-2);
-    border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; gap: 4px;
+    border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; gap: 4px;
   }
   .input-yen input {
-    width: 96px; border: 0; background: transparent; color: var(--ink);
-    font-size: 15px; font-weight: 700; text-align: right; outline: none;
+    width: 104px; border: 0; background: transparent; color: var(--ink);
+    font-size: 16px; font-weight: 700; text-align: right; outline: none; min-height: 40px;
   }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .hint {
+    background: var(--warn-bg); color: var(--warn); font-size: 13px; font-weight: 700;
+    padding: 10px 12px; border-radius: 10px; margin: 0 0 12px; line-height: 1.55;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .chip {
     border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    min-height: 44px; line-height: 1.25;
   }
+  .chip:active { background: var(--save-bg); }
+  .legend-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   .item-list { display: flex; flex-direction: column; gap: 10px; }
-  .item-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface); }
+  .item-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface); min-width: 0; }
   .item-row.cuttable { border-left: 4px solid var(--cut); }
   .item-row.negotiable { border-left: 4px solid var(--warn); }
   .item-row.fixed { border-left: 4px solid var(--line); }
-  .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .item-name-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
-  .item-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; display: inline-block; line-height: 1.4; }
   .badge.cut { background: var(--cut-bg); color: var(--cut); }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .badge.ok { background: var(--surface-2); color: var(--muted); }
-  .item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .item-note { font-size: 12px; color: var(--muted); margin: 5px 0 0; }
+  .item-name { font-size: 15.5px; font-weight: 800; line-height: 1.4; margin: 2px 0 0; word-break: break-word; }
+  .item-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; line-height: 1.55; }
+  .item-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .toggle-btn {
     border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
-    font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    min-height: 44px; line-height: 1.25;
   }
   .toggle-btn.selected { background: var(--save-bg); color: var(--save); border-color: transparent; }
-  .del-btn { border: 0; background: transparent; color: var(--muted); font-size: 16px; padding: 4px 6px; cursor: pointer; }
+  .item-save { font-size: 12px; font-weight: 700; color: var(--save); margin: 8px 0 0; line-height: 1.5; }
+  .del-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 20px; line-height: 1;
+    width: 44px; height: 44px; margin: -10px -8px -10px 0; cursor: pointer;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
 
   .add-box {
-    display: grid; grid-template-columns: 1fr 110px auto; gap: 8px;
+    display: grid; grid-template-columns: 1fr 100px auto; gap: 8px;
     margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line);
   }
   .add-box input {
     min-width: 0; border: 1px solid var(--line); background: var(--surface-2);
-    color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; outline: none;
+    color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 16px; outline: none; min-height: 44px;
   }
-  .btn-primary {
-    border: 0; background: var(--accent); color: #fff; font-weight: 700;
-    font-size: 12.5px; padding: 9px 13px; border-radius: 10px; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
-  }
-  .btn-ghost {
-    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-    font-weight: 600; font-size: 12px; padding: 7px 11px; border-radius: 9px; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center;
-  }
-  .tone-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .step-foot-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .step-foot-links .btn-ghost { flex: 1 1 150px; }
+
+  /* ---- STEP 3 ---- */
+  .tone-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
   .tone-btn {
-    flex: 1; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
-    font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    font-size: 12.5px; font-weight: 800; padding: 10px 8px; border-radius: 10px; cursor: pointer;
+    min-height: 54px; line-height: 1.4;
   }
-  .tone-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+  .tone-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
   .msg-box {
-    width: 100%; min-height: 220px; border: 1px solid var(--line);
+    width: 100%; min-height: 230px; border: 1px solid var(--line);
     background: var(--surface-2); color: var(--ink); border-radius: 12px;
-    padding: 12px; font-size: 13px; line-height: 1.6; resize: vertical; font-family: inherit;
+    padding: 12px; font-size: 16px; line-height: 1.6; resize: vertical;
   }
-  .section-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .copy-done {
+    display: none; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px;
+    background: var(--save-bg); color: var(--save); font-size: 13.5px; font-weight: 800;
+    text-align: center; line-height: 1.5;
+  }
+  .copy-done.show { display: block; }
+
+  /* ---- PRオファー ---- */
   .offer-list { display: grid; gap: 10px; margin-top: 10px; }
   .offer-card {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
-    text-decoration: none; color: var(--ink);
+    text-decoration: none; color: var(--ink); min-height: 56px;
   }
-  .offer-title { font-size: 13.5px; font-weight: 700; }
-  .offer-desc { font-size: 11.5px; color: var(--muted); }
-  .offer-cta { font-size: 12px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-  footer { margin-top: 24px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.6; }
+  .offer-title { font-size: 13.5px; font-weight: 800; line-height: 1.4; }
+  .offer-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .offer-cta { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+  #prSection { scroll-margin-top: 92px; }
+
+  footer { margin-top: 22px; font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.7; }
+  .foot-link {
+    border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 800;
+    text-decoration: underline; cursor: pointer; padding: 8px 6px; min-height: 44px;
+  }
   .toast {
-    position: fixed; left: 50%; bottom: 24px;
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%); background: #141815; color: #fff;
-    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60;
+    max-width: calc(100vw - 32px); text-align: center;
   }
   .toast.show { opacity: 1; }
 </style>
@@ -193,11 +306,91 @@
         <p class="sub">見積書から「削れる項目」と「交渉文面」を30秒で抽出</p>
       </div>
     </div>
-    <button class="btn-ghost" id="resetBtn" type="button">初期例に戻す</button>
+    <button class="btn-ghost" id="allToggleBtn" type="button">📄 まとめて見る</button>
   </header>
 
-  <main class="grid grid-2">
-    <div class="grid">
+  <nav class="progress" aria-label="使い方のステップ">
+    <button class="p-step active" data-step="1" type="button">
+      <span class="p-num">1</span>
+      <span class="p-label">見積書を入れる</span>
+    </button>
+    <span class="p-arrow" aria-hidden="true">→</span>
+    <button class="p-step" data-step="2" type="button">
+      <span class="p-num">2</span>
+      <span class="p-label">削減額をチェック</span>
+    </button>
+    <span class="p-arrow" aria-hidden="true">→</span>
+    <button class="p-step" data-step="3" type="button">
+      <span class="p-num">3</span>
+      <span class="p-label">文面コピー＆PR</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ===== STEP 1 ===== -->
+    <section class="step-panel" data-step="1" aria-label="STEP 1 見積書を入れる">
+      <div class="card intro">
+        <p class="intro-kicker">STEP 1：見積書を入れる</p>
+        <h2 class="intro-title">あなたの賃貸見積もり、<br><span class="intro-em">数万円〜十数万円</span>安くなるかも？</h2>
+        <p class="intro-sub">見積書の文字を貼るだけで、削れる項目と、そのまま不動産屋さんに送れる交渉文面を自動で作ります。無料・登録不要・30秒。</p>
+      </div>
+
+      <section class="card">
+        <div class="section-title"><span>① 見積書の文字をそのまま貼る</span></div>
+        <ol class="howto" aria-label="iPhoneでのコピー手順">
+          <li class="howto-step">
+            <span class="howto-num">1</span>
+            <span class="howto-icon" aria-hidden="true">📷</span>
+            <span class="howto-text"><strong>見積書を写真に撮る</strong><br><small>スマホのカメラアプリでOK</small></span>
+          </li>
+          <li class="howto-step">
+            <span class="howto-num">2</span>
+            <span class="howto-icon" aria-hidden="true">👆</span>
+            <span class="howto-text"><strong>写真の文字を長押し</strong><br><small>「テキストを選択」をタップ</small></span>
+          </li>
+          <li class="howto-step">
+            <span class="howto-num">3</span>
+            <span class="howto-icon" aria-hidden="true">📋</span>
+            <span class="howto-text"><strong>「コピー」をタップ</strong><br><small>下の貼り付け欄に貼り付け</small></span>
+          </li>
+        </ol>
+        <textarea class="paste-box" id="pasteBox" placeholder="例：&#10;仲介手数料 132,000円&#10;室内消毒代 19,800円&#10;24時間サポート 16,500円&#10;火災保険 22,000円"></textarea>
+        <div class="paste-actions">
+          <button class="btn-primary btn-xl" id="parseBtn" type="button">この内容で診断する →</button>
+        </div>
+        <div class="photo-row">
+          <label class="btn-ghost" for="photoInput" style="cursor:pointer;">📷 見積書写真を開いて見比べる</label>
+          <input id="photoInput" type="file" accept="image/*" style="display:none;">
+          <span class="sub">写真はこの画面で見比べるだけ。どこにも送信されません。</span>
+        </div>
+        <img id="photoPreview" class="photo-preview" alt="選択した見積書画像">
+      </section>
+
+      <section class="card">
+        <div class="section-title"><span>② 手元にない・まずは試したい</span></div>
+        <p class="sub" style="margin:0 0 10px;">見積書がなくても、ワンタップで体験できます。</p>
+        <button class="btn-primary btn-xl" id="modelBtn" type="button">🏠 モデル見積もり（家賃12万円）で体験</button>
+        <div class="or">または</div>
+        <div class="rent-only">
+          <div class="rent-only-row">
+            <label class="rent-only-label" for="quickRent">月額家賃</label>
+            <div class="input-yen">
+              <span>¥</span>
+              <input id="quickRent" class="mono" type="number" inputmode="numeric" step="1000" min="0" value="120000">
+            </div>
+          </div>
+          <button class="btn-ghost btn-xl" id="rentOnlyBtn" type="button">家賃だけ入れて、よくある項目を選ぶ →</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== STEP 2 ===== -->
+    <section class="step-panel" data-step="2" aria-label="STEP 2 削れる項目をチェック" hidden>
+      <div class="step-head">
+        <div class="step-kicker">STEP 2</div>
+        <h2 class="step-h">削れる金額＆項目のチェック</h2>
+      </div>
+
       <section class="card hero">
         <div class="hero-top">
           <div>
@@ -217,18 +410,6 @@
       </section>
 
       <section class="card">
-        <div class="section-title"><span>📥 見積書テキスト一括読み込み</span></div>
-        <p class="sub" style="margin-bottom:8px;">iPhoneで見積書の写真を長押しコピーした文字や、メール明細をそのまま貼ると自動で項目分解します。</p>
-        <textarea class="paste-box" id="pasteBox" placeholder="例：&#10;仲介手数料 132,000円&#10;室内消毒代 19,800円&#10;24時間サポート 16,500円&#10;火災保険 22,000円"></textarea>
-        <div class="paste-actions">
-          <button class="btn-primary" id="parseBtn" type="button">テキストから自動抽出</button>
-          <label class="btn-ghost" for="photoInput" style="cursor:pointer;">📷 見積書写真を開いて見比べる</label>
-          <input id="photoInput" type="file" accept="image/*" style="display:none;">
-        </div>
-        <img id="photoPreview" class="photo-preview" alt="選択した見積書画像">
-      </section>
-
-      <section class="card">
         <div class="rent-bar">
           <label for="rentInput">月額家賃（基準）</label>
           <div class="input-yen">
@@ -237,7 +418,9 @@
           </div>
         </div>
 
-        <div class="section-title"><span>⚡ よくある追加項目をワンタップ追加</span></div>
+        <p class="hint" id="emptyHint" hidden>見積書の項目がまだありません。下の「⚡ よくある項目をワンタップ追加」から、あてはまるものをタップしてください。</p>
+
+        <div class="section-title"><span>⚡ よくある項目をワンタップ追加</span></div>
         <div class="chips" id="presetChips">
           <button class="chip" type="button" data-name="室内消毒費" data-amt="19800">+ 室内消毒 ¥19,800</button>
           <button class="chip" type="button" data-name="24時間安心サポート" data-amt="16500">+ 24hサポート ¥16,500</button>
@@ -246,32 +429,58 @@
           <button class="chip" type="button" data-name="簡易消火器" data-amt="6600">+ 消火器 ¥6,600</button>
         </div>
 
-        <div class="section-title"><span>見積もり明細（タップで金額修正・交渉対象切替）</span></div>
+        <div class="section-title"><span>見積もり明細（タップで金額修正・交渉対象の切替）</span></div>
+        <p class="legend-line" aria-hidden="true">
+          <span class="badge cut">🔴 外せる可能性大（任意オプション）</span>
+          <span class="badge warn">🟡 減額交渉できるかも</span>
+          <span class="badge ok">⚪ 基本費用</span>
+        </p>
         <div class="item-list" id="itemList"></div>
 
         <div class="add-box">
-          <input id="newName" type="text" placeholder="項目名（例：除菌消臭）">
-          <input id="newAmt" class="mono" type="number" inputmode="numeric" placeholder="金額">
+          <input id="newName" type="text" placeholder="項目名（例：除菌消臭）" aria-label="追加する項目名">
+          <input id="newAmt" class="mono" type="number" inputmode="numeric" placeholder="金額" aria-label="追加する項目の金額">
           <button class="btn-primary" id="addBtn" type="button">追加</button>
         </div>
       </section>
-    </div>
 
-    <div class="grid">
+      <button class="btn-primary btn-xl" id="nextToMsgBtn" type="button">次へ：このまま送れる交渉文面を作る →</button>
+      <div class="step-foot-links">
+        <button class="btn-ghost" id="backTo1Btn" type="button">← STEP 1に戻る</button>
+        <button class="btn-ghost" id="goPrBtn" type="button">💡 引っ越し・光回線・電気も見直す（PR）</button>
+      </div>
+
       <section class="card">
-        <div class="section-title">
-          <span>✉️ そのまま送れる交渉メッセージ</span>
-          <button class="btn-primary" id="copyBtn" type="button">コピーする</button>
-        </div>
+        <div class="section-title"><span>📋 判定の根拠（宅建業法・国交省指針）</span></div>
+        <p class="sub" style="line-height:1.65;">
+          ・<strong>仲介手数料</strong>：宅建業法上、原則は家賃0.5ヶ月分＋税（借主の事前承諾があれば1ヶ月＋税）。半額交渉の余地あり。<br>
+          ・<strong>室内消毒・24時間サポート・書類作成費</strong>：任意の付帯商品や二重請求にあたるケースが多く、外せる確率が高い項目です。<br>
+          ・<strong>火災保険</strong>：不動産会社指定ではなく、同等補償のネット保険（年4,000〜5,000円程度）に自分で加入できる物件が多数あります。
+        </p>
+      </section>
+    </section>
+
+    <!-- ===== STEP 3 ===== -->
+    <section class="step-panel" data-step="3" aria-label="STEP 3 交渉文面を送る" hidden>
+      <div class="step-head">
+        <div class="step-kicker">STEP 3</div>
+        <h2 class="step-h">そのままLINE・メールで送る</h2>
+      </div>
+
+      <section class="card">
+        <div class="section-title"><span>✉️ 不動産屋さんへの相談メッセージ</span></div>
+        <p class="sub" id="msgSummary" style="margin:0 0 10px;"></p>
         <div class="tone-row">
-          <button class="tone-btn active" data-tone="polite" type="button">丁寧め（角が立たない）</button>
-          <button class="tone-btn" data-tone="firm" type="button">強気（根拠明記）</button>
+          <button class="tone-btn active" data-tone="polite" type="button">角が立たない丁寧め（おすすめ）</button>
+          <button class="tone-btn" data-tone="firm" type="button">根拠をしっかり伝える強気</button>
         </div>
-        <textarea class="msg-box" id="msgBox" readonly></textarea>
+        <textarea class="msg-box" id="msgBox" readonly aria-label="交渉メッセージ"></textarea>
+        <button class="btn-primary btn-xl" id="copyBtn" type="button" style="margin-top:10px;">📋 文面をコピーする</button>
+        <p class="copy-done" id="copyDone" role="status"></p>
       </section>
 
-      <section class="card">
-        <div class="section-title"><span>💡 あわせて初期費用・引越し費を下げる（PR）</span></div>
+      <section class="card" id="prSection">
+        <div class="section-title"><span>💡 あわせて引っ越し・ネット・電気も見直すともっとお得（PR）</span></div>
         <div class="offer-list">
           <a class="offer-card" href="https://px.a8.net/svt/ejp?a8mat=4BIML9+8AVMGI+4HN6+TS3OI" target="_blank" rel="noopener noreferrer sponsored">
             <div>
@@ -301,24 +510,22 @@
         <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BIO5D+CF4K36+2W92+1NJK7M" alt="">
       </section>
 
-      <section class="card">
-        <div class="section-title"><span>📋 判定の根拠（宅建業法・国交省指針）</span></div>
-        <p class="sub" style="line-height:1.65;">
-          ・<strong>仲介手数料</strong>：宅建業法上、原則は家賃0.5ヶ月分＋税（借主の事前承諾があれば1ヶ月＋税）。半額交渉の余地あり。<br>
-          ・<strong>室内消毒・24時間サポート・書類作成費</strong>：任意の付帯商品や二重請求にあたるケースが多く、外せる確率が高い項目です。<br>
-          ・<strong>火災保険</strong>：不動産会社指定ではなく、同等補償のネット保険（年4,000〜5,000円程度）に自分で加入できる物件が多数あります。
-        </p>
-      </section>
-    </div>
+      <div class="step-foot-links">
+        <button class="btn-ghost" id="backTo2Btn" type="button">← STEP 2に戻る</button>
+        <button class="btn-ghost" id="backTo1bBtn" type="button">← STEP 1に戻る</button>
+        <button class="btn-ghost" id="resetBtn" type="button">🔄 最初からやり直す（初期例に戻す）</button>
+      </div>
+    </section>
   </main>
 
   <footer>
     本ツールの診断結果は宅建業法・国交省ガイドラインに基づく一般的な目安であり、最終的な契約条件は各不動産会社・重要事項説明書をご確認ください。<br>
     当サイトはアフィリエイト広告（PR）を含みます。
+    <div><button type="button" class="foot-link" id="footPrBtn">引っ越し・光回線・電気の見直し（PR）を見る</button></div>
   </footer>
 </div>
 
-<div class="toast" id="toast">コピーしました</div>
+<div class="toast" id="toast" role="status" aria-live="polite">コピーしました</div>
 
 <script>
 (function() {
@@ -338,6 +545,12 @@
     ]
   };
 
+  const KIND_LABEL = {
+    cut: "🔴 外せる可能性大（任意オプション）",
+    warn: "🟡 減額交渉できるかも",
+    fixed: "⚪ 基本費用"
+  };
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -351,6 +564,10 @@
 
   let state = loadState();
   if (!state.tone) state.tone = "polite";
+  if (!(state.step === 1 || state.step === 2 || state.step === 3)) state.step = 1;
+
+  let viewAll = false;
+  let copyDoneTimer = null;
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -360,7 +577,7 @@
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2000);
+    setTimeout(() => t.classList.remove("show"), 2200);
   }
 
   function yen(n) {
@@ -395,48 +612,98 @@
     return Math.min(item.amount, item.saveEst || item.amount);
   }
 
+  function potentialSave(item) {
+    if (item.kind === "fixed") return 0;
+    return computeSave(Object.assign({}, item, { target: true }));
+  }
+
+  function setStep(n) {
+    viewAll = false;
+    state.step = n;
+    saveState();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function goPr() {
+    viewAll = false;
+    state.step = 3;
+    saveState();
+    render();
+    const pr = document.getElementById("prSection");
+    if (pr && pr.scrollIntoView) pr.scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo(0, 0);
+  }
+
   function render() {
-    document.getElementById("rentInput").value = state.rent;
-    document.querySelectorAll(".tone-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tone === state.tone);
+    // ステップの表示切替
+    document.querySelectorAll(".step-panel").forEach((p) => {
+      p.hidden = !viewAll && Number(p.dataset.step) !== state.step;
     });
+    document.querySelectorAll(".p-step").forEach((b) => {
+      const n = Number(b.dataset.step);
+      const active = n === state.step;
+      b.classList.toggle("active", active);
+      b.classList.toggle("done", n < state.step);
+      if (active) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      const num = b.querySelector(".p-num");
+      if (num) num.textContent = n < state.step ? "✓" : String(n);
+    });
+    const allBtn = document.getElementById("allToggleBtn");
+    if (allBtn) allBtn.textContent = viewAll ? "📄 ステップ表示に戻る" : "📄 まとめて見る";
+
+    // 入力値の同期
+    const qi = document.getElementById("quickRent");
+    if (qi && document.activeElement !== qi) qi.value = state.rent;
+    document.getElementById("rentInput").value = state.rent;
+
+    document.querySelectorAll(".tone-btn").forEach((b) => {
+      const on = b.dataset.tone === state.tone;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const emptyHint = document.getElementById("emptyHint");
+    if (emptyHint) emptyHint.hidden = state.items.length > 0;
 
     const listEl = document.getElementById("itemList");
     listEl.innerHTML = "";
 
     state.items.forEach((item, idx) => {
+      const kind = item.kind === "cut" ? "cut" : item.kind === "warn" ? "warn" : "fixed";
       const row = document.createElement("div");
-      row.className = "item-row " + (item.kind === "cut" ? "cuttable" : item.kind === "warn" ? "negotiable" : "fixed");
-      const badgeLabel = item.kind === "cut" ? "削減候補" : item.kind === "warn" ? "交渉余地" : "基本費";
-      const badgeCls = item.kind === "cut" ? "cut" : item.kind === "warn" ? "warn" : "ok";
+      row.className = "item-row " + (kind === "cut" ? "cuttable" : kind === "warn" ? "negotiable" : "fixed");
+      const badgeCls = kind === "cut" ? "cut" : kind === "warn" ? "warn" : "ok";
 
       row.innerHTML = `
         <div class="item-top">
-          <div class="item-name-wrap">
-            <span class="badge ${badgeCls}">${badgeLabel}</span>
-            <span class="item-name"></span>
-          </div>
+          <span class="badge ${badgeCls}"></span>
           <button class="del-btn" type="button" aria-label="削除">×</button>
         </div>
+        <div class="item-name"></div>
+        <p class="item-note"></p>
         <div class="item-controls">
           <div class="input-yen">
             <span>¥</span>
-            <input class="mono amt-input" type="number" inputmode="numeric" step="500" min="0">
+            <input class="mono amt-input" type="number" inputmode="numeric" step="500" min="0" aria-label="金額">
           </div>
-          <button class="toggle-btn ${item.target ? "selected" : ""}" type="button">
-            ${item.target ? "✓ 交渉に入れる" : "交渉に含めない"}
-          </button>
+          <button class="toggle-btn ${item.target ? "selected" : ""}" type="button" aria-pressed="${item.target ? "true" : "false"}"></button>
         </div>
-        <p class="item-note"></p>
+        <p class="item-save"></p>
       `;
 
-      row.querySelector(".item-name").textContent = item.name;
+      row.querySelector(".badge").textContent = KIND_LABEL[kind];
+      const nameEl = row.querySelector(".item-name");
+      nameEl.textContent = item.name;
       row.querySelector(".item-note").textContent = item.note || "";
+      row.querySelector(".del-btn").setAttribute("aria-label", item.name + " を削除");
+      row.querySelector(".toggle-btn").textContent = item.target ? "✓ 交渉に入れる" : "交渉に含めない";
+
       const amtInput = row.querySelector(".amt-input");
       amtInput.value = item.amount;
 
       amtInput.addEventListener("input", (e) => {
-        state.items[idx].amount = Math.max(0, parseInt(e.target.value || "0", 10));
+        state.items[idx].amount = Math.max(0, parseInt(e.target.value || "0", 10) || 0);
         saveState();
         updateSummaryAndMsg();
       });
@@ -485,6 +752,33 @@
     else if (totalSave > 0) rankEl.textContent = "🔍 微調整レベル";
     else rankEl.textContent = "✅ 適正に近い";
 
+    const summaryEl = document.getElementById("msgSummary");
+    if (summaryEl) {
+      summaryEl.textContent = totalSave > 0
+        ? `削減見込み ${yen(totalSave)}（元の見積 ${yen(total)} → 見直し後の目安 ${yen(Math.max(0, total - totalSave))}）`
+        : `この見積もりの削減見込みは ¥0 です（元の見積 ${yen(total)}）`;
+    }
+
+    document.querySelectorAll("#itemList .item-save").forEach((el, idx) => {
+      const item = state.items[idx];
+      if (!item) { el.hidden = true; return; }
+      const s = computeSave(item);
+      if (item.target && s > 0) {
+        el.textContent = `この項目で約 ${yen(s)} 削減できる見込み`;
+        el.hidden = false;
+      } else if (!item.target) {
+        const p = potentialSave(item);
+        if (p > 0) {
+          el.textContent = `「交渉に入れる」にすると約 ${yen(p)} の削減見込み`;
+          el.hidden = false;
+        } else {
+          el.hidden = true;
+        }
+      } else {
+        el.hidden = true;
+      }
+    });
+
     const lines = [];
     if (state.tone === "firm") {
       lines.push("お世話になっております。お送りいただいた初期費用のお見積もりを確認いたしました。");
@@ -522,6 +816,25 @@
     document.getElementById("msgBox").value = lines.join("\n");
   }
 
+  // ---- ステップ移動 ----
+  document.querySelectorAll(".p-step").forEach((b) => {
+    b.addEventListener("click", () => setStep(Number(b.dataset.step)));
+  });
+
+  document.getElementById("allToggleBtn").addEventListener("click", () => {
+    viewAll = !viewAll;
+    render();
+    window.scrollTo(0, 0);
+  });
+
+  document.getElementById("nextToMsgBtn").addEventListener("click", () => setStep(3));
+  document.getElementById("backTo1Btn").addEventListener("click", () => setStep(1));
+  document.getElementById("backTo1bBtn").addEventListener("click", () => setStep(1));
+  document.getElementById("backTo2Btn").addEventListener("click", () => setStep(2));
+  document.getElementById("goPrBtn").addEventListener("click", goPr);
+  document.getElementById("footPrBtn").addEventListener("click", goPr);
+
+  // ---- STEP 1：見積書テキストの取り込み ----
   document.getElementById("parseBtn").addEventListener("click", () => {
     const raw = document.getElementById("pasteBox").value.trim();
     if (!raw) { showToast("見積もり文面を貼り付けてください"); return; }
@@ -544,7 +857,7 @@
     }
     state.items = parsed;
     saveState();
-    render();
+    setStep(2);
     showToast(`${parsed.length}件の項目を取り込みました`);
   });
 
@@ -561,6 +874,24 @@
     reader.readAsDataURL(file);
   });
 
+  // ---- STEP 1：モデル・家賃だけルート ----
+  document.getElementById("modelBtn").addEventListener("click", () => {
+    state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    saveState();
+    setStep(2);
+    showToast("モデル見積もり（家賃12万円）で体験します");
+  });
+
+  document.getElementById("rentOnlyBtn").addEventListener("click", () => {
+    const v = Math.max(0, parseInt(document.getElementById("quickRent").value || "0", 10) || 0);
+    state.rent = v;
+    state.items = [];
+    saveState();
+    setStep(2);
+    showToast("下の「よくある項目」からタップして追加してください");
+  });
+
+  // ---- STEP 2：明細の編集 ----
   document.getElementById("presetChips").addEventListener("click", (e) => {
     const btn = e.target.closest(".chip");
     if (!btn) return;
@@ -574,7 +905,7 @@
   });
 
   document.getElementById("rentInput").addEventListener("input", (e) => {
-    state.rent = Math.max(0, parseInt(e.target.value || "0", 10));
+    state.rent = Math.max(0, parseInt(e.target.value || "0", 10) || 0);
     saveState();
     updateSummaryAndMsg();
   });
@@ -583,7 +914,7 @@
     const nameEl = document.getElementById("newName");
     const amtEl = document.getElementById("newAmt");
     const name = nameEl.value.trim();
-    const amount = Math.max(0, parseInt(amtEl.value || "0", 10));
+    const amount = Math.max(0, parseInt(amtEl.value || "0", 10) || 0);
     if (!name) return;
     const meta = classifyName(name, amount);
     state.items.push({ id: "custom_" + Date.now(), name, amount, ...meta });
@@ -593,24 +924,30 @@
     render();
   });
 
-  document.getElementById("resetBtn").addEventListener("click", () => {
-    state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    saveState();
-    render();
-    showToast("初期例に戻しました");
-  });
-
+  // ---- STEP 3：文面コピー ----
   document.getElementById("copyBtn").addEventListener("click", async () => {
     const box = document.getElementById("msgBox");
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(box.value);
-      showToast("コピーしました");
-    } catch (e) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(box.value);
+        ok = true;
+      }
+    } catch (e) { ok = false; }
+    if (!ok) {
       box.focus();
       box.select();
       if (box.setSelectionRange) box.setSelectionRange(0, box.value.length);
-      showToast("選択しました（長押しでコピー）");
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     }
+    const done = document.getElementById("copyDone");
+    done.textContent = ok
+      ? "コピーしました！LINEやメールに貼り付けて送ってください"
+      : "文面を選択しました。「コピー」をタップしてください（長押しでも可）";
+    done.classList.add("show");
+    if (copyDoneTimer) clearTimeout(copyDoneTimer);
+    copyDoneTimer = setTimeout(() => done.classList.remove("show"), 8000);
+    showToast(ok ? "コピーしました" : "選択しました（長押しでコピー）");
   });
 
   document.querySelectorAll(".tone-btn").forEach((btn) => {
@@ -619,6 +956,12 @@
       saveState();
       render();
     });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    setStep(1);
+    showToast("初期例に戻しました");
   });
 
   render();
