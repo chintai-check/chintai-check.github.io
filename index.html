@@ -260,6 +260,9 @@
   }
   .step-foot-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .step-foot-links .btn-ghost { flex: 1 1 150px; }
+  .step-foot-links #goPrBtn { background: var(--accent); color: #fff; border-color: transparent; }
+  .step-foot-links #goPrBtn:active { background: var(--accent); filter: brightness(.95); }
+  @media (prefers-color-scheme: dark) { .step-foot-links #goPrBtn { color: #06231f; } }
 
   /* ---- STEP 3 ---- */
   .tone-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
@@ -284,13 +287,29 @@
   /* ---- PRオファー ---- */
   .offer-list { display: grid; gap: 10px; margin-top: 10px; }
   .offer-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
     padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
     text-decoration: none; color: var(--ink); min-height: 56px;
   }
+  .offer-body { min-width: 0; }
   .offer-title { font-size: 13.5px; font-weight: 800; line-height: 1.4; }
   .offer-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
-  .offer-cta { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .offer-cta {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%;
+    min-height: 44px; padding: 10px 12px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 800; white-space: nowrap; line-height: 1.35; text-align: center;
+  }
+  @media (prefers-color-scheme: dark) { .offer-cta { color: #06231f; } }
+  /* 結果直後（STEP2）のPRカード */
+  .offer-card-pr { background: var(--surface); border: 1.5px solid var(--accent); box-shadow: var(--shadow); padding: 14px; }
+  .offer-prtag {
+    display: inline-block; margin-bottom: 6px; padding: 1px 6px; border-radius: 6px;
+    border: 1px solid var(--accent); color: var(--accent);
+    font-size: 10.5px; font-weight: 800; line-height: 1.5; letter-spacing: 0.04em;
+  }
+  .offer-card-pr .offer-title { font-size: 14.5px; }
+  .offer-card-pr .offer-cta { min-height: 48px; font-size: 14px; }
 
   #prSection { scroll-margin-top: 92px; }
 
@@ -444,6 +463,16 @@
         </div>
       </section>
 
+      <!-- PRカード：結果直下（STEP2）｜新居の光回線 BIGLOBE光（計測gifは#prSection内の既存1本のみ・重複させない） -->
+      <a class="offer-card offer-card-pr" href="https://px.a8.net/svt/ejp?a8mat=4BJ0PH+81Y4DU+3SPO+7LVLZM" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="offer-body">
+          <span class="offer-prtag">PR｜光回線（アフィリエイト広告）</span>
+          <div class="offer-title">📶 新居の光回線はBIGLOBE光にまとめる</div>
+          <div class="offer-desc">引っ越しと同時の開通がおすすめ。最大40,000円還元キャンペーン実施中（時期・条件は公式サイトで確認）</div>
+        </div>
+        <span class="offer-cta">料金を見る →</span>
+      </a>
+
       <section class="card">
         <div class="rent-bar">
           <label for="rentInput">月額家賃（基準）</label>
@@ -482,7 +511,7 @@
       <button class="btn-primary btn-xl" id="nextToMsgBtn" type="button">次へ：このまま送れる交渉文面を作る →</button>
       <div class="step-foot-links">
         <button class="btn-ghost" id="backTo1Btn" type="button">← STEP 1に戻る</button>
-        <button class="btn-ghost" id="goPrBtn" type="button">💡 引っ越し・光回線・電気も見直す（PR）</button>
+        <button class="btn-ghost" id="goPrBtn" type="button">💡 新居のネット・電気代も見直す（PR）を見る</button>
       </div>
 
       <section class="card">
@@ -517,22 +546,22 @@
       <section class="card" id="prSection">
         <div class="section-title"><span>💡 あわせて引っ越し・ネット・電気も見直すともっとお得（PR）</span></div>
         <div class="offer-list">
-          <a class="offer-card" href="https://px.a8.net/svt/ejp?a8mat=4BIML9+8AVMGI+4HN6+TS3OI" target="_blank" rel="noopener noreferrer sponsored">
-            <div>
-              <div class="offer-title">🚚 都内の引越しを安く済ませる</div>
-              <div class="offer-desc">ハコブ引っ越しサービス｜東京・千葉・埼玉・神奈川／単身の引越しが得意</div>
-            </div>
-            <span class="offer-cta">見積もり →</span>
-          </a>
           <a class="offer-card" href="https://px.a8.net/svt/ejp?a8mat=4BJ0PH+81Y4DU+3SPO+7LVLZM" target="_blank" rel="noopener noreferrer sponsored">
-            <div>
+            <div class="offer-body">
               <div class="offer-title">📶 新居の光回線をBIGLOBE光にまとめる</div>
               <div class="offer-desc">BIGLOBE光｜フレッツ光の回線を使った光コラボ（最大1Gbps）・新規契約／転用（乗り換え）に対応</div>
             </div>
-            <span class="offer-cta">詳細 →</span>
+            <span class="offer-cta">料金を見る →</span>
+          </a>
+          <a class="offer-card" href="https://px.a8.net/svt/ejp?a8mat=4BIML9+8AVMGI+4HN6+TS3OI" target="_blank" rel="noopener noreferrer sponsored">
+            <div class="offer-body">
+              <div class="offer-title">🚚 都内の引越しを安く済ませる</div>
+              <div class="offer-desc">ハコブ引っ越しサービス｜東京・千葉・埼玉・神奈川／単身の引越しが得意</div>
+            </div>
+            <span class="offer-cta">引っ越し見積もりを取る →</span>
           </a>
           <a class="offer-card" href="https://px.a8.net/svt/ejp?a8mat=4BIO5D+CF4K36+2W92+1NJK7M" target="_blank" rel="noopener noreferrer sponsored">
-            <div>
+            <div class="offer-body">
               <div class="offer-title">💡 電気代の見直しで固定費も下げる</div>
               <div class="offer-desc">エネピ｜引っ越し先の新規契約も。電気料金が安くなるか無料で試算（東証プライム上場・じげん運営）</div>
             </div>
